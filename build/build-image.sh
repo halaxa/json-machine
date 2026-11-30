@@ -35,7 +35,7 @@ echo "
         && apk del .mbstring-build-deps \
     )
 
-    RUN wget https://getcomposer.org/download/2.9.2/composer.phar -O /usr/local/bin/composer \
+    RUN curl -fsSL --compressed https://getcomposer.org/download/2.9.2/composer.phar -o /usr/local/bin/composer \
         && chmod +x /usr/local/bin/composer
 
     RUN if [ \"$INSTALL_XDEBUG\" = \"1\" ]; then \
