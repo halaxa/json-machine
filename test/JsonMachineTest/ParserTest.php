@@ -147,6 +147,10 @@ class ParserTest extends \PHPUnit_Framework_TestCase
                     ['color' => 'yellow'],
                 ],
             ],
+            'scalar-after-empty-array' => ['/1', '[[],true]', [[true]]],
+            'scalar-after-array' => ['/1', '[[1,2],true]', [[true]]],
+            'scalar-after-object' => ['/1', '[{"a":1},true]', [[true]]],
+            'nested-scalar-after-array' => ['/list/1', '{"list":[["a"],"b"]}', [['b']]],
         ];
     }
 

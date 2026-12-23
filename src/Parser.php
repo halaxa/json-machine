@@ -138,7 +138,6 @@ class Parser implements \IteratorAggregate, PositionAware
 
         $tokenTypes = self::$tokenTypes;
 
-        $iteratorStruct = null;
         $currentPath = &$this->currentPath;
         $currentPath = [];
         $currentPathWildcard = [];
@@ -164,7 +163,6 @@ class Parser implements \IteratorAggregate, PositionAware
                 $currentPathChanged = false;
                 $jsonPointerPath = $this->getMatchingJsonPointerPath();
                 $iteratorLevel = count($jsonPointerPath);
-                $iteratorStruct = null;
             }
             $tokenType = $tokenTypes[$token[0]];
             if (0 == ($tokenType & $expectedType)) {
@@ -244,9 +242,6 @@ class Parser implements \IteratorAggregate, PositionAware
                     continue 2; // a valid json chunk is not completed yet
                 case '{':
                     ++$currentLevel;
-                    if ($currentLevel <= $iteratorLevel) {
-                        $iteratorStruct = '{';
-                    }
                     $stack[$currentLevel] = '{';
                     $inObject = true;
                     $expectedType = 10; // 10 = self::AFTER_OBJECT_START
@@ -254,9 +249,6 @@ class Parser implements \IteratorAggregate, PositionAware
                     continue 2; // a valid json chunk is not completed yet
                 case '[':
                     ++$currentLevel;
-                    if ($currentLevel <= $iteratorLevel) {
-                        $iteratorStruct = '[';
-                    }
                     $stack[$currentLevel] = '[';
                     $inObject = false;
                     $expectedType = 55; // 55 = self::AFTER_ARRAY_START;
@@ -266,9 +258,6 @@ class Parser implements \IteratorAggregate, PositionAware
                     // no break
                 case ']':
                     --$currentLevel;
-                    if ($currentLevel < $iteratorLevel) {
-                        $iteratorStruct = null;
-                    }
                     $inObject = $stack[$currentLevel] == '{';
                     // no break
                 default:
@@ -288,7 +277,7 @@ class Parser implements \IteratorAggregate, PositionAware
                     $this->error($valueResult->getErrorMessage(), $token);
                 }
                 $value = $valueResult->getValue();
-                if ($iteratorStruct == '[') {
+                if ( ! $inObject) {
                     yield $value;
                 } else {
                     $keyResult = $this->jsonDecoder->decode($key);
