@@ -28,9 +28,10 @@ endef
 
 
 help:
-	@printf "\033[33mJSON Machine's make usage:\033[0m\n  make [target] [args=\"val\"...]\n\n"
+	@printf "\033[33mJSON Machine's make usage:\033[0m\n  make [target] [ARGS=\"...\"] [XDEBUG=1]\n\n"
+	@printf "\033[33mXDEBUG:\033[0m\n  XDEBUG=1 installs Xdebug into the docker image and tags it with -xdebug suffix\n  (tests-coverage always enables it)\n\n"
 	@printf "\033[33mTargets:\033[0m\n"
-	@grep -E '^[-a-zA-Z0-9_\.\/]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[32m%-15s\033[0m\t%s\n", $$1, $$2}'
+	@grep -E '^[-a-zA-Z0-9_\.\/]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[32m%-20s\033[0m\t%s\n", $$1, $$2}'
 
 
 build: composer-update cs-check phpstan tests-all ## Run all necessary stuff before commit.
@@ -40,6 +41,7 @@ tests: ## Run tests on recent PHP version. Pass args to phpunit via ARGS=""
 	@$(call DOCKER_RUN,$(PHP_8_3),composer tests -- $(ARGS))
 
 
+tests-coverage: override XDEBUG = 1
 tests-coverage: ## Runs tests and creates ./clover.xml. Pass args to phpunit via ARGS=""
 	@$(call DOCKER_RUN,$(COVERAGE_PHP),composer tests-coverage -- $(ARGS))
 
@@ -74,7 +76,7 @@ composer-update: ## Validate composer.json contents
 	@$(call DOCKER_RUN,$(LATEST_PHP),composer update)
 
 
-release: .env build
+release: .env build ## Create a release
 	@\
 	branch=$$(git branch --show-current); \
 	\
