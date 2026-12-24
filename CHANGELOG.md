@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## master
 ### Fixed
-- TypeError when a JSON pointer points to a scalar which follows an array or an object in the same array
+- TypeError when a JSON pointer points to a scalar which follows an array or an object in the same array. Thanks @Lelevinson.
 
 <br>
 
