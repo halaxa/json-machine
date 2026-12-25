@@ -151,6 +151,16 @@ class ParserTest extends \PHPUnit_Framework_TestCase
             'scalar-after-array' => ['/1', '[[1,2],true]', [[true]]],
             'scalar-after-object' => ['/1', '[{"a":1},true]', [[true]]],
             'nested-scalar-after-array' => ['/list/1', '{"list":[["a"],"b"]}', [['b']]],
+            'reversed-object-keys' => ['/a/b', '{"b":{"a":1},"a":{"b":2}}', [['b' => 2]]],
+            'reversed-object-keys-with-arrays' => ['/a/b', '{"b":{"a":[1]},"a":{"b":[2]}}', [[2]]],
+            'repeated-reference-token' => ['/a/a', '{"a":{"b":[1],"a":[2]}}', [[2]]],
+            'reversed-array-indexes' => ['/0/1', '[[1,2],[3,4]]', [[2]]],
+            'repeated-array-index' => ['/1/1', '[[1,2],[3,4]]', [[4]]],
+            'index-before-hyphen' => ['/1/-/a', '[[{"a":1}],[{"a":2},{"a":3}]]', [['a' => 2], ['a' => 3]]],
+            'index-after-hyphen' => ['/-/1', '[[1,2],[3,4]]', [[2], [1 => 4]]],
+            'multiple-scalars-in-array' => [['/1', '/0'], '["a","b","c"]', [['a'], [1 => 'b']]],
+            'multiple-array-indexes' => [['/0/0', '/1'], '[[[1],2],[3]]', [[1], [1 => 3]]],
+            'hyphen-not-matched-last' => [['/0/1', '/-/0'], '[["a","b"],["c","d"]]', [['a'], [1 => 'b'], [2 => 'c']]],
         ];
     }
 

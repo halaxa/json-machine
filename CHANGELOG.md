@@ -8,7 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 <br>
 
 ## master
-Nothing yet
+### Fixed
+- JSON pointer matched also other paths made of the same reference tokens, e.g. `/a/b` matched `/b/a` and `/0/1` matched `/1/0` and `/1/1`.
+- JSON pointer combining an array index with a hyphen, e.g. `/results/0/-/color`, was not found.
+- Values were lost or `PathNotFoundException` was thrown when multiple JSON pointers pointed to array indexes.
 
 <br>
 
