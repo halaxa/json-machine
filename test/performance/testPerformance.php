@@ -46,6 +46,10 @@ $tests = [
         foreach (Items::fromFile($file) as $k => $v) {
         }
     },
+    'Items - JSON Pointer' => function ($file) {
+        foreach (Items::fromFile($file, ['pointer' => ['/-/statuses/-/user']]) as $k => $v) {
+        }
+    },
     'Items - debug' => function ($file) {
         foreach (Items::fromFile($file, ['debug' => true]) as $k => $v) {
         }
