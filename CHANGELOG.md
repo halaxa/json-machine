@@ -8,7 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 <br>
 
 ## master
-Nothing yet
+### Fixed
+- `RecursiveItems` with `debug` enabled returned nested `RecursiveItems` endlessly instead of the nested values, because each nested level started tokenizing the JSON from the beginning.
 
 <br>
 
