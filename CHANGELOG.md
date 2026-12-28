@@ -8,7 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 <br>
 
 ## master
-Nothing yet
+### Fixed
+- JSON pointers were considered intersecting when one was the tail of the other, e.g. `/items` and `/data/items`.
 
 <br>
 
