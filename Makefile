@@ -84,7 +84,8 @@ release: .env build ## Create a release
 	git diff --quiet --exit-code && git diff --quiet --cached --exit-code \
 		|| { echo "There are uncommited changes. Stopping"; exit 1; }; \
 	\
-	echo "Type the release version:"; \
+	previous_version=$$(grep -m1 -oE '^## [0-9]+\.[0-9]+\.[0-9]+' CHANGELOG.md | cut -d' ' -f2); \
+	echo "Type the release version (previous: $$previous_version):"; \
 	read version; \
 	\
 	echo "Is README updated accordingly? [ENTER to continue]"; \
