@@ -97,6 +97,17 @@ final class ValidJsonPointers
         return preg_replace('~/\d+(/|$)~S', '/-$1', $jsonPointerPart);
     }
 
+    /**
+     * @deprecated
+     * @see https://github.com/symfony/polyfill/blob/v1.24.0/src/Php80/Php80.php
+     */
+    public static function str_contains(string $haystack, string $needle): bool
+    {
+        trigger_error(__METHOD__.'() is deprecated.', E_USER_DEPRECATED);
+
+        return '' === $needle || false !== strpos($haystack, $needle);
+    }
+
     private static function startsWith(string $haystack, string $prefix): bool
     {
         return strncmp($haystack, $prefix, strlen($prefix)) === 0;

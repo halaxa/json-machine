@@ -90,4 +90,27 @@ class ValidJsonPointersTest extends \PHPUnit_Framework_TestCase
             ['/data/items/-', '/items/0'],
         ];
     }
+
+    public function testStrContainsStillWorks()
+    {
+        $this->assertTrue(@ValidJsonPointers::str_contains('abc', 'b'));
+        $this->assertTrue(@ValidJsonPointers::str_contains('abc', ''));
+        $this->assertFalse(@ValidJsonPointers::str_contains('abc', 'd'));
+    }
+
+    public function testStrContainsIsDeprecated()
+    {
+        $level = null;
+        set_error_handler(function (int $errorLevel) use (&$level) {
+            $level = $errorLevel;
+
+            return true;
+        });
+        try {
+            ValidJsonPointers::str_contains('abc', 'b');
+        } finally {
+            restore_error_handler();
+        }
+        $this->assertSame(E_USER_DEPRECATED, $level);
+    }
 }
