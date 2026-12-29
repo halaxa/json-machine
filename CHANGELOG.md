@@ -8,6 +8,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 <br>
 
 ## master
+Nothing yet
+
+<br>
+
+## 1.2.10 - 2026-12-29
 ### Fixed
 - JSON pointers were considered intersecting when one was the tail of the other, e.g. `/items` and `/data/items` ([#134](https://github.com/halaxa/json-machine/issues/134)). Thanks [@EnzoLaurenceau](https://github.com/EnzoLaurenceau).
 - `RecursiveItems` with `debug` enabled returned nested `RecursiveItems` endlessly instead of the nested values, because each nested level started tokenizing the JSON from the beginning ([#135](https://github.com/halaxa/json-machine/issues/135)). Thanks [@amalsaidov](https://github.com/amalsaidov).
