@@ -586,9 +586,12 @@ class ParserTest extends \PHPUnit_Framework_TestCase
         }
     }
 
-    public function testRecursiveIteration()
+    /**
+     * @dataProvider tokenizers
+     */
+    public function testRecursiveIteration(string $tokenizerClass)
     {
-        $array = new Parser(new Tokens(['[{"numbers": [42]}]']), '', null, true);
+        $array = new Parser(new $tokenizerClass(['[{"numbers": [42]}]']), '', null, true);
 
         foreach ($array as $object) {
             $this->assertInstanceOf(Traversable::class, $object);
@@ -602,14 +605,17 @@ class ParserTest extends \PHPUnit_Framework_TestCase
         }
     }
 
-    public function testZigZagRecursiveIteration()
+    /**
+     * @dataProvider tokenizers
+     */
+    public function testZigZagRecursiveIteration(string $tokenizerClass)
     {
         $objectKeysToVisit = ['numbers', 'string', 'more numbers'];
         $objectKeysVisited = [];
         $valuesToVisit = [41, 42, 'text', 43];
         $valuesVisited = [];
 
-        $array = new Parser(new Tokens(['[{"numbers": [41, 42], "string": ["text"], "more numbers": [43]}]']), '', null, true);
+        $array = new Parser(new $tokenizerClass(['[{"numbers": [41, 42], "string": ["text"], "more numbers": [43]}]']), '', null, true);
 
         foreach ($array as $object) {
             $this->assertInstanceOf(Traversable::class, $object);
@@ -629,9 +635,9 @@ class ParserTest extends \PHPUnit_Framework_TestCase
     /**
      * @dataProvider data_testRecursiveParserDoesNotRequireChildParserToBeIteratedToTheEndByUser
      */
-    public function testRecursiveParserDoesNotRequireChildParserToBeIteratedToTheEndByUser(string $json)
+    public function testRecursiveParserDoesNotRequireChildParserToBeIteratedToTheEndByUser(string $tokenizerClass, string $json)
     {
-        $iterator = new Parser(new Tokens([$json]), '', null, true);
+        $iterator = new Parser(new $tokenizerClass([$json]), '', null, true);
         $array = [];
 
         foreach ($iterator as $item) {
@@ -646,13 +652,27 @@ class ParserTest extends \PHPUnit_Framework_TestCase
         iterator_to_array($array[1]);
     }
 
-    public function data_testRecursiveParserDoesNotRequireChildParserToBeIteratedToTheEndByUser()
+    public function data_testRecursiveParserDoesNotRequireChildParserToBeIteratedToTheEndByUser(): \Generator
     {
-        return [
+        $data = [
             ['[1,[{},2,3],4]'],
             ['[1,[[],2,3],4]'],
             ['[1,[{"key": "value"},2,3],4]'],
             ['[1,[[null, true, "string"],2,3],4]'],
+        ];
+
+        foreach ($this->tokenizers() as $tokenizer) {
+            foreach ($data as $case) {
+                yield array_merge($tokenizer, $case);
+            }
+        }
+    }
+
+    public function tokenizers(): array
+    {
+        return [
+            [Tokens::class],
+            [TokensWithDebugging::class],
         ];
     }
 

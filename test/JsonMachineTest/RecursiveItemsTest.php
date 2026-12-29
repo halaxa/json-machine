@@ -57,34 +57,6 @@ class RecursiveItemsTest extends \PHPUnit_Framework_TestCase
         }
     }
 
-    /**
-     * @dataProvider data_testNestedIterationContinuesWhereParentStopped
-     */
-    public function testNestedIterationContinuesWhereParentStopped($debug)
-    {
-        $items = RecursiveItems::fromString('[[1,2],3]', ['debug' => $debug]);
-        $items->rewind();
-        $nested = $items->current();
-        $nested->rewind();
-
-        $this->assertSame(1, $nested->current());
-
-        $items = RecursiveItems::fromString('[[1,2],{"three":[]},4]', [
-            'debug' => $debug,
-            'decoder' => new ExtJsonDecoder(true),
-        ]);
-
-        $this->assertSame([[1, 2], ['three' => []], 4], $items->toArray());
-    }
-
-    public function data_testNestedIterationContinuesWhereParentStopped()
-    {
-        return [
-            'debug disabled' => [false],
-            'debug enabled' => [true],
-        ];
-    }
-
     public function testGetChildrenReturnsNestedIterator()
     {
         $iterator = RecursiveItems::fromString('[1,[],1]');
