@@ -12,6 +12,9 @@ class TokensWithDebugging implements \IteratorAggregate, PositionAware
     /** @var iterable<int, string> */
     private $jsonChunks;
 
+    /** @var \Generator */
+    private $generator;
+
     /** @var int */
     private $position = 0;
 
@@ -34,6 +37,15 @@ class TokensWithDebugging implements \IteratorAggregate, PositionAware
      */
     #[\ReturnTypeWillChange]
     public function getIterator()
+    {
+        if ( ! $this->generator) {
+            $this->generator = $this->createGenerator();
+        }
+
+        return $this->generator;
+    }
+
+    private function createGenerator(): \Generator
     {
         // Treat UTF-8 BOM bytes as whitespace
         ${"\xEF"} = ${"\xBB"} = ${"\xBF"} = 0;
