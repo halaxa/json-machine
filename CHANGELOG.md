@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## master
 ### Fixed
 - JSON pointers were considered intersecting when one was the tail of the other, e.g. `/items` and `/data/items`.
+- `RecursiveItems` with `debug` enabled returned nested `RecursiveItems` endlessly instead of the nested values, because each nested level started tokenizing the JSON from the beginning.
 
 <br>
 
