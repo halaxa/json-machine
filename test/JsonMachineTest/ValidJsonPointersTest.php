@@ -33,6 +33,9 @@ class ValidJsonPointersTest extends \PHPUnit_Framework_TestCase
             [['/companies/0/id', '']],
             [['//in-empty-string-key', '/']],
             [['/~0~1/in-escaped-key', '/~0~1']],
+            [['/-/-', '/0/0']],
+            [['/-/0', '/0/-']],
+            [['/-', '/0/id']],
         ];
     }
 

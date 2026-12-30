@@ -8,7 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 <br>
 
 ## master
-Nothing yet
+### Fixed
+- Some intersecting JSON pointers with a wildcard were not detected, e.g. `/-/-` and `/0/0`, `/-/0` and `/0/-`, or `/-` and `/0/id`. Iterating them ended with a misleading `PathNotFoundException` or gave the shared items to only one of the pointers.
 
 <br>
 

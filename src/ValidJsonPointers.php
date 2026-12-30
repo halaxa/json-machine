@@ -76,10 +76,7 @@ final class ValidJsonPointers
                 if ($keyA === $keyB) {
                     continue;
                 }
-                if ($jsonPointerA === $jsonPointerB
-                    || self::startsWith("$jsonPointerA/", "$jsonPointerB/")
-                    || self::startsWith("$jsonPointerA/", self::wildcardify("$jsonPointerB/"))
-                ) {
+                if (self::intersect($jsonPointerA, $jsonPointerB)) {
                     throw new InvalidArgumentException(
                         sprintf(
                             "JSON Pointers must not intersect. At least these two do: '%s', '%s'",
@@ -92,6 +89,34 @@ final class ValidJsonPointers
         }
     }
 
+    /**
+     * Two JSON pointers intersect if some path matches both, or if one of them matches a parent of the other.
+     */
+    private static function intersect(string $jsonPointerA, string $jsonPointerB): bool
+    {
+        $tokensA = explode('/', $jsonPointerA);
+        $tokensB = explode('/', $jsonPointerB);
+
+        for ($i = min(count($tokensA), count($tokensB)) - 1; $i >= 0; --$i) {
+            if ($tokensA[$i] !== $tokensB[$i]
+                && ! ($tokensA[$i] === '-' && self::isArrayIndex($tokensB[$i]))
+                && ! ($tokensB[$i] === '-' && self::isArrayIndex($tokensA[$i]))
+            ) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static function isArrayIndex(string $referenceToken): bool
+    {
+        return preg_match('~^\d+$~D', $referenceToken) === 1;
+    }
+
+    /**
+     * @deprecated not used anymore
+     */
     public static function wildcardify(string $jsonPointerPart): string
     {
         return preg_replace('~/\d+(/|$)~S', '/-$1', $jsonPointerPart);
@@ -106,10 +131,5 @@ final class ValidJsonPointers
         trigger_error(__METHOD__.'() is deprecated.', E_USER_DEPRECATED);
 
         return '' === $needle || false !== strpos($haystack, $needle);
-    }
-
-    private static function startsWith(string $haystack, string $prefix): bool
-    {
-        return strncmp($haystack, $prefix, strlen($prefix)) === 0;
     }
 }
