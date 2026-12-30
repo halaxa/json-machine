@@ -32,7 +32,7 @@ Nothing yet
 
 ## 1.2.8 - 2026-12-24
 ### Fixed
-- TypeError when a JSON pointer points to a scalar which follows an array or an object in the same array. Thanks [@Lelevinson](https://github.com/Lelevinson).
+- TypeError when a JSON pointer points to a scalar which follows an array or an object in the same array ([#132](https://github.com/halaxa/json-machine/issues/132)). Thanks [@Lelevinson](https://github.com/Lelevinson).
 
 <br>
 
