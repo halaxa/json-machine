@@ -36,6 +36,8 @@ class ValidJsonPointersTest extends \PHPUnit_Framework_TestCase
             [['/-/-', '/0/0']],
             [['/-/0', '/0/-']],
             [['/-', '/0/id']],
+            [['/-', '/10']],
+            [['/-', '/101']],
         ];
     }
 
@@ -91,6 +93,10 @@ class ValidJsonPointersTest extends \PHPUnit_Framework_TestCase
             ['/companies/1/id', '/companies/1/idempotency_key'],
             ['/items', '/data/items'],
             ['/data/items/-', '/items/0'],
+            ['/-', '/00'],
+            ['/-', '/01'],
+            ['/-', '/012'],
+            ['/companies/-/id', '/companies/01/id'],
         ];
     }
 
