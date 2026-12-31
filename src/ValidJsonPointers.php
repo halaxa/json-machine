@@ -111,7 +111,7 @@ final class ValidJsonPointers
 
     private static function isArrayIndex(string $referenceToken): bool
     {
-        return preg_match('~^\d+$~D', $referenceToken) === 1;
+        return preg_match('~^(?:0|[1-9]\d*)$~D', $referenceToken) === 1;
     }
 
     /**
