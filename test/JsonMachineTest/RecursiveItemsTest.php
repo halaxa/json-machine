@@ -6,7 +6,11 @@ namespace JsonMachineTest;
 
 use Iterator;
 use IteratorAggregate;
+use JsonMachine\Exception\PathNotFoundException;
+use JsonMachine\Exception\SyntaxErrorException;
+use JsonMachine\Exception\UnexpectedEndSyntaxErrorException;
 use JsonMachine\JsonDecoder\ExtJsonDecoder;
+use JsonMachine\JsonDecoder\ItemDecoder;
 use JsonMachine\RecursiveItems;
 
 /**
@@ -187,6 +191,49 @@ class RecursiveItemsTest extends \PHPUnit_Framework_TestCase
         }
 
         $this->assertSame([false, true, false], $result);
+    }
+
+    /**
+     * @dataProvider data_testToArrayBeforeFirstItem
+     */
+    public function testToArrayBeforeFirstItem($json, array $options, ?string $exceptionClass)
+    {
+        $items = RecursiveItems::fromString($json, $options);
+
+        if ($exceptionClass !== null) {
+            $this->expectException($exceptionClass);
+            $items->toArray();
+
+            return;
+        }
+
+        $this->assertSame([], $items->toArray());
+    }
+
+    public function data_testToArrayBeforeFirstItem()
+    {
+        yield 'empty input' => ['', [], SyntaxErrorException::class];
+        yield 'malformed JSON' => ['{"a" 1}', [], SyntaxErrorException::class];
+        yield 'truncated JSON' => ['{"a"', [], UnexpectedEndSyntaxErrorException::class];
+        yield 'first item fails to decode' => ['[01]', [], SyntaxErrorException::class];
+        yield 'missing pointer' => ['{"a":[]}', ['pointer' => '/missing'], PathNotFoundException::class];
+        yield 'malformed generator key' => ['{"generator" 1}', [], SyntaxErrorException::class];
+        yield 'generator in exception message' => ['{"generator"', [], UnexpectedEndSyntaxErrorException::class];
+        yield 'empty array' => ['[]', [], null];
+        yield 'empty object' => ['{}', [], null];
+    }
+
+    public function testToArrayKeepsExceptionOfDecoder()
+    {
+        $decoder = new class() implements ItemDecoder {
+            public function decode($jsonValue)
+            {
+                throw new \RuntimeException('Exception mentioning a generator');
+            }
+        };
+
+        $this->expectException(\RuntimeException::class);
+        RecursiveItems::fromString('[1]', ['decoder' => $decoder])->toArray();
     }
 
     public function testToArrayThrowsMeaningfulErrorWhenIteratorIsAlreadyOpen()

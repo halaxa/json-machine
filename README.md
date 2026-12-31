@@ -389,6 +389,7 @@ foreach ($users as $user) {
 - `toArray(): array`
 If you are sure that a certain instance of RecursiveItems is pointing to a memory-manageable data structure
 (for example, $friend), you can call `$friend->toArray()`, and the item will materialize into a plain PHP array.
+`SyntaxErrorException` and `PathNotFoundException` are thrown from it just as they are from iteration.
 
 - `advanceToKey(int|string $key): scalar|RecursiveItems`
 When searching for a specific key in a collection (for example, `'friends'` in `$user`),

@@ -187,6 +187,7 @@ final class RecursiveItems implements \RecursiveIterator, PositionAware, \ArrayA
      * Moves its internal pointer to the end.
      *
      * @throws JsonMachineException
+     * @throws Exception
      */
     public function toArray(): array
     {
@@ -194,11 +195,14 @@ final class RecursiveItems implements \RecursiveIterator, PositionAware, \ArrayA
             /** @throws Exception */
             $this->rewind();
         } catch (Exception $e) {
-            if (false !== strpos($e->getMessage(), 'generator')) {
+            // PHP reports an already running or closed generator with a plain \Exception
+            if (get_class($e) === Exception::class && false !== strpos($e->getMessage(), 'generator')) {
                 throw new JsonMachineException(
                     'Method toArray() can only be called before any items in the collection have been accessed.'
                 );
             }
+
+            throw $e;
         }
 
         return self::toArrayRecursive($this);
