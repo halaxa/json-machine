@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## master
 ### Fixed
 - Some intersecting JSON pointers with a wildcard were not detected, e.g. `/-/-` and `/0/0`, `/-/0` and `/0/-`, or `/-` and `/0/id`. Iterating them ended with a misleading `PathNotFoundException` or gave the shared items to only one of the pointers.
+- With debugging enabled, `getLine()`/`getColumn()` reported wrong values on mixed line endings. A CR left the internal "ignore next LF" flag set until the next LF, so a later, unrelated LF was swallowed instead of starting a new line. The flag now applies only to an LF directly following a CR.
 
 <br>
 
