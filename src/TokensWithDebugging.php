@@ -75,6 +75,11 @@ class TokensWithDebugging implements \IteratorAggregate, PositionAware
             for ($i = 0; $i < $bytesLength; ++$i) {
                 /** @var string $byte */
                 $byte = $bytes[$i];
+                // $ignoreLF must apply only to an LF directly following a CR, so
+                // remember whether the previous byte was a CR and clear the flag
+                // for every other byte (otherwise a later, unrelated LF gets eaten).
+                $precededByCR = $ignoreLF;
+                $ignoreLF = false;
                 if ($inString) {
                     if ($byte == '"' && ! $escaping) {
                         $inString = false;
@@ -104,9 +109,8 @@ class TokensWithDebugging implements \IteratorAggregate, PositionAware
                     // track line number and reset column for each newline
                     } elseif ($byte == "\n") {
                         // handle CRLF newlines
-                        if ($ignoreLF) {
+                        if ($precededByCR) {
                             --$column;
-                            $ignoreLF = false;
                             continue;
                         }
                         ++$line;

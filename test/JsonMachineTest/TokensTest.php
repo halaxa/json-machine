@@ -218,6 +218,32 @@ class TokensTest extends \PHPUnit_Framework_TestCase
         $this->assertSame(0, $tokens->getPosition());
     }
 
+    public function testProvidesLocationalDataWithMixedLineEndings()
+    {
+        // A lone CR line ending followed later by a genuine LF line ending.
+        // The LF must not be treated as the second half of a CRLF pair just
+        // because some earlier byte was a CR.
+        $json = "[\r  1,\n  2]";
+        $tokens = new TokensWithDebugging(new StringChunks($json));
+        $expectedTokens = [
+            // lexeme, line, column
+            ['[', 1, 1],
+            ['1', 2, 3],
+            [',', 2, 4],
+            ['2', 3, 3],
+            [']', 3, 4],
+        ];
+
+        $i = 0;
+        foreach ($tokens as $token) {
+            $expectedToken = array_shift($expectedTokens);
+            $this->assertEquals($expectedToken[0], $token, 'token failed with expected token #'.$i);
+            $this->assertEquals($expectedToken[1], $tokens->getLine(), 'line failed with expected token #'.$i);
+            $this->assertEquals($expectedToken[2], $tokens->getColumn(), 'column failed with expected token #'.$i);
+            ++$i;
+        }
+    }
+
     public function testOneCharString()
     {
         $tokens = new Tokens(['["o"]']);
